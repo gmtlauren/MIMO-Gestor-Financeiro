@@ -406,3 +406,72 @@ footer {
     align-items: stretch;
   }
 }
+.filtro-categoria {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.filtro-categoria label {
+  font-weight: 600;
+}
+
+.filtro-categoria select {
+  padding: 12px;
+  border: 1px solid #e5dfd0;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+
+.categoria-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eeeeee;
+  color: #555555;
+}
+
+.categoria-tag[data-categoria="Trabalho"] {
+  background: #e2edff;
+  color: #2856a3;
+}
+
+.categoria-tag[data-categoria="Alimentação"] {
+  background: #ffeadc;
+  color: #a34d20;
+}
+
+.categoria-tag[data-categoria="Moradia"] {
+  background: #eee5ff;
+  color: #7045a5;
+}
+
+.categoria-tag[data-categoria="Transporte"] {
+  background: #dff3f1;
+  color: #24736b;
+}
+
+.categoria-tag[data-categoria="Saúde"] {
+  background: #ffe2e5;
+  color: #a53e4b;
+}
+
+.categoria-tag[data-categoria="Lazer"] {
+  background: #fff1c9;
+  color: #906514;
+}
+
+.categoria-tag[data-categoria="Educação"] {
+  background: #e1f0df;
+  color: #39703a;
+}
+
+.categoria-tag[data-categoria="Outros"] {
+  background: #eeeeee;
+  color: #555555;
+}

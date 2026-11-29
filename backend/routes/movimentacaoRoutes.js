@@ -8,7 +8,10 @@ const Movimentacao = require('../models/Movimentacao');
 // Listar todas as movimentações
 router.get('/', async (req, res) => {
     try {
-        const movimentacoes = await Movimentacao.find().sort({ data: -1 });
+        const movimentacoes = await Movimentacao.find().sort({
+            data: -1,
+            _id: -1
+        });
 
         res.status(200).json(movimentacoes);
 
@@ -20,9 +23,13 @@ router.get('/', async (req, res) => {
     }
 });
 
+
 // Cadastrar uma movimentação
 router.post('/', async (req, res) => {
     try {
+
+        console.log('Dados recebidos pelo backend:', req.body);
+
         const novaMovimentacao = new Movimentacao(req.body);
 
         const movimentacaoSalva = await novaMovimentacao.save();

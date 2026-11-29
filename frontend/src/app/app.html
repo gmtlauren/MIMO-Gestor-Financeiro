@@ -123,8 +123,9 @@
           <label>Data</label>
           <input type="date" name="data" [(ngModel)]="data" required>
 
-          <button type="submit">Cadastrar movimentação</button>
-
+          <button type="submit" [disabled]="salvando">
+            {{ salvando ? 'Salvando...' : 'Cadastrar movimentação' }}
+          </button>
         </form>
 
       </div>
@@ -134,18 +135,38 @@
         <span class="subtitulo">ACOMPANHAMENTO</span>
         <h2>Suas movimentações</h2>
 
-        @if (movimentacoes.length === 0) {
+
+        <div class="filtro-categoria">
+          <label for="filtroCategoria">Filtrar por categoria</label>
+
+          <select id="filtroCategoria" name="categoriaFiltro" [(ngModel)]="categoriaFiltro">
+
+            <option value="Todas">Todas as categorias</option>
+            <option value="Trabalho">Trabalho</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        @if (movimentacoesFiltradas.length === 0) {
         <p>Nenhuma movimentação cadastrada ainda.</p>
         } @else {
         <div class="lista-movimentacoes">
 
-          @for (movimentacao of movimentacoes; track movimentacao._id) {
+          @for (movimentacao of movimentacoesFiltradas; track movimentacao._id) {
           <div class="item-movimentacao">
 
             <div class="informacoes-movimentacao">
               <strong>{{ movimentacao.descricao }}</strong>
-              <span>{{ movimentacao.categoria }}</span>
-              <small>{{ movimentacao.data | date:'dd/MM/yyyy' }}</small>
+              <span class="categoria-tag" [attr.data-categoria]="movimentacao.categoria">
+                {{ movimentacao.categoria }}
+              </span>
+              <small>{{ movimentacao.data | date:'dd/MM/yyyy':'UTC' }}</small>
             </div>
 
             <strong [class.valor-receita]="movimentacao.tipo === 'receita'"
