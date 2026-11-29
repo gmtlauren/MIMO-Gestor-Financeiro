@@ -1,5 +1,4 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap');
 
 * {
   margin: 0;
@@ -276,4 +275,134 @@ footer {
 
 .formulario button:hover {
   background: #514D43;
+}
+
+/* NOTIFICAÇÃO DE SUCESSO */
+
+.notificacao-sucesso {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: max-content;
+  max-width: calc(100% - 30px);
+
+  background: #EAF7EC;
+  border: 1px solid #C5E7CB;
+  border-radius: 18px;
+  padding: 18px 24px;
+
+  box-shadow: 0 8px 25px rgba(34, 33, 30, 0.10);
+  color: #276738;
+
+  animation: aparecerNotificacao 0.3s ease;
+}
+
+.icone-sucesso {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #CDEBD2;
+  border-radius: 50%;
+
+  font-size: 20px;
+  font-weight: bold;
+  color: #276738;
+}
+
+.texto-sucesso strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.texto-sucesso p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #52785A;
+}
+
+@keyframes aparecerNotificacao {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 600px) {
+  .notificacao-sucesso {
+    top: 125px;
+    right: 15px;
+    left: 15px;
+  }
+}
+/* PAINEL DE SALDO INICIAL */
+
+.painel-saldo-inicial {
+  margin-bottom: 25px;
+}
+
+.formulario-saldo {
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.formulario-saldo label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #514D43;
+  margin-bottom: 8px;
+}
+
+.formulario-saldo input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #E9E5DA;
+  border-radius: 10px;
+  background: #FFFDF8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+
+.formulario-saldo input:focus {
+  border-color: #F5C842;
+}
+
+.formulario-saldo button {
+  padding: 14px 22px;
+  border: none;
+  border-radius: 12px;
+  background: #22211E;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.formulario-saldo button:hover {
+  background: #514D43;
+}
+
+@media (max-width: 600px) {
+  .formulario-saldo {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

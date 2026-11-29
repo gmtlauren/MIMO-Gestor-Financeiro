@@ -1,4 +1,3 @@
-
 <div class="pagina">
 
   <header class="cabecalho">
@@ -9,6 +8,16 @@
 
     <p>Seu dinheiro, seu ritmo, suas escolhas.</p>
   </header>
+  @if (mostrarSucesso) {
+  <div class="notificacao-sucesso" role="status">
+    <div class="icone-sucesso">✓</div>
+
+    <div class="texto-sucesso">
+      <strong>Cadastro realizado!</strong>
+      <p>Sua movimentação foi salva com sucesso.</p>
+    </div>
+  </div>
+  }
 
   <main class="conteudo">
 
@@ -25,23 +34,47 @@
       </div>
     </section>
 
+    <section class="painel painel-saldo-inicial">
+      <div class="titulo-painel">
+        <div>
+          <span class="subtitulo">CONFIGURAÇÃO FINANCEIRA</span>
+          <h2>Seu saldo inicial</h2>
+          <p>Informe quanto você já possui disponível para começar.</p>
+        </div>
+      </div>
+
+      <form class="formulario-saldo" (ngSubmit)="salvarSaldoInicial()">
+        <label for="saldoInicial">Saldo inicial (R$)</label>
+
+        <input id="saldoInicial" type="text" name="saldoInicial" [(ngModel)]="saldoInicialInput"
+          placeholder="Ex: 1.500,00" inputmode="decimal" required>
+
+        <button type="submit">Salvar saldo inicial</button>
+      </form>
+    </section>
+
+
     <section class="resumo">
 
       <div class="card saldo">
         <span>Saldo disponível</span>
-        <h2>R$ 0,00</h2>
+        <h2>{{ saldoAtual | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</h2>
         <small>Seu resultado financeiro</small>
       </div>
 
       <div class="card">
         <span>Receitas</span>
-        <h2 class="valor-receita">R$ 0,00</h2>
+        <h2 class="valor-receita">
+          {{ totalReceitas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </h2>
         <small>Total que entrou</small>
       </div>
 
       <div class="card">
         <span>Despesas</span>
-        <h2 class="valor-despesa">R$ 0,00</h2>
+        <h2 class="valor-despesa">
+          {{ totalDespesas | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </h2>
         <small>Total que saiu</small>
       </div>
 
@@ -57,67 +90,77 @@
           </div>
         </div>
 
-        
-<form class="formulario" (ngSubmit)="cadastrarMovimentacao()">
 
-  <label>Tipo de movimentação</label>
-  <select name="tipo" [(ngModel)]="tipo" required>
-    <option value="receita">Receita</option>
-    <option value="despesa">Despesa</option>
-  </select>
+        <form class="formulario" (ngSubmit)="cadastrarMovimentacao()">
 
-  <label>Descrição</label>
-  <input
-    type="text"
-    name="descricao"
-    [(ngModel)]="descricao"
-    placeholder="Ex: Salário, mercado, aluguel"
-    required
-  >
+          <label>Tipo de movimentação</label>
+          <select name="tipo" [(ngModel)]="tipo" required>
+            <option value="receita">Receita</option>
+            <option value="despesa">Despesa</option>
+          </select>
 
-  <label>Categoria</label>
-  <select name="categoria" [(ngModel)]="categoria" required>
-    <option value="">Selecione uma categoria</option>
-    <option value="Trabalho">Trabalho</option>
-    <option value="Alimentação">Alimentação</option>
-    <option value="Moradia">Moradia</option>
-    <option value="Transporte">Transporte</option>
-    <option value="Saúde">Saúde</option>
-    <option value="Lazer">Lazer</option>
-    <option value="Educação">Educação</option>
-    <option value="Outros">Outros</option>
-  </select>
+          <label>Descrição</label>
+          <input type="text" name="descricao" [(ngModel)]="descricao" placeholder="Ex: Salário, mercado, aluguel"
+            required>
 
-  <label>Valor (R$)</label>
-  <input
-    type="number"
-    name="valor"
-    [(ngModel)]="valor"
-    placeholder="0,00"
-    min="0.01"
-    step="0.01"
-    required
-  >
+          <label>Categoria</label>
+          <select name="categoria" [(ngModel)]="categoria" required>
+            <option value="">Selecione uma categoria</option>
+            <option value="Trabalho">Trabalho</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Moradia">Moradia</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Lazer">Lazer</option>
+            <option value="Educação">Educação</option>
+            <option value="Outros">Outros</option>
+          </select>
 
-  <label>Data</label>
-  <input
-    type="date"
-    name="data"
-    [(ngModel)]="data"
-    required
-  >
+          <label>Valor (R$)</label>
 
-  <button type="submit">Cadastrar movimentação</button>
+          <input type="text" name="valor" [(ngModel)]="valor" placeholder="Ex: 19,90" inputmode="decimal" required>
 
-</form>
+          <label>Data</label>
+          <input type="date" name="data" [(ngModel)]="data" required>
+
+          <button type="submit">Cadastrar movimentação</button>
+
+        </form>
 
       </div>
 
-      <div class="painel">
+
+      <div class="painel painel-acompanhamento">
         <span class="subtitulo">ACOMPANHAMENTO</span>
         <h2>Suas movimentações</h2>
-        <p>Suas movimentações financeiras aparecerão aqui.</p>
+
+        @if (movimentacoes.length === 0) {
+        <p>Nenhuma movimentação cadastrada ainda.</p>
+        } @else {
+        <div class="lista-movimentacoes">
+
+          @for (movimentacao of movimentacoes; track movimentacao._id) {
+          <div class="item-movimentacao">
+
+            <div class="informacoes-movimentacao">
+              <strong>{{ movimentacao.descricao }}</strong>
+              <span>{{ movimentacao.categoria }}</span>
+              <small>{{ movimentacao.data | date:'dd/MM/yyyy' }}</small>
+            </div>
+
+            <strong [class.valor-receita]="movimentacao.tipo === 'receita'"
+              [class.valor-despesa]="movimentacao.tipo === 'despesa'">
+              {{ movimentacao.tipo === 'receita' ? '+' : '-' }}
+              {{ movimentacao.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            </strong>
+
+          </div>
+          }
+
+        </div>
+        }
       </div>
+
 
     </section>
 
