@@ -19,22 +19,30 @@ export class MovimentacaoService {
 
   private apiUrl = 'http://localhost:3000/api/movimentacoes';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
+  // Listar movimentações
   listar(): Observable<Movimentacao[]> {
     return this.http.get<Movimentacao[]>(this.apiUrl);
   }
 
+  // Cadastrar movimentação
   cadastrar(movimentacao: Movimentacao): Observable<Movimentacao> {
-  console.log('INICIANDO POST:', this.apiUrl);
+    return this.http.post<Movimentacao>(this.apiUrl, movimentacao);
+  }
 
-  const requisicao = this.http.post<Movimentacao>(
-    this.apiUrl,
-    movimentacao
-  );
+  // Editar movimentação
+  editar(
+    id: string,
+    movimentacao: Movimentacao
+  ): Observable<Movimentacao> {
+    return this.http.put<Movimentacao>(
+      `${this.apiUrl}/${id}`,
+      movimentacao
+    );
+  }
 
-  return requisicao;
-}
+  // Excluir movimentação
   excluir(id: string): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }

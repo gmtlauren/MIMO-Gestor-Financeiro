@@ -8,12 +8,12 @@
 
     <p>Seu dinheiro, seu ritmo, suas escolhas.</p>
   </header>
+
   @if (mostrarSucesso) {
   <div class="notificacao-sucesso" role="status">
     <div class="icone-sucesso">✓</div>
-
     <div class="texto-sucesso">
-      <strong>Cadastro realizado!</strong>
+      <strong>Operação realizada!</strong>
       <p>Sua movimentação foi salva com sucesso.</p>
     </div>
   </div>
@@ -33,26 +33,6 @@
         <strong>{{ hoje }}</strong>
       </div>
     </section>
-
-    <section class="painel painel-saldo-inicial">
-      <div class="titulo-painel">
-        <div>
-          <span class="subtitulo">CONFIGURAÇÃO FINANCEIRA</span>
-          <h2>Seu saldo inicial</h2>
-          <p>Informe quanto você já possui disponível para começar.</p>
-        </div>
-      </div>
-
-      <form class="formulario-saldo" (ngSubmit)="salvarSaldoInicial()">
-        <label for="saldoInicial">Saldo inicial (R$)</label>
-
-        <input id="saldoInicial" type="text" name="saldoInicial" [(ngModel)]="saldoInicialInput"
-          placeholder="Ex: 1.500,00" inputmode="decimal" required>
-
-        <button type="submit">Salvar saldo inicial</button>
-      </form>
-    </section>
-
 
     <section class="resumo">
 
@@ -80,115 +60,191 @@
 
     </section>
 
-    <section class="area-principal">
+    <section class="painel painel-grafico">
+      <div class="titulo-painel">
+        <div>
+          <span class="subtitulo">VISÃO FINANCEIRA</span>
+          <h2>Despesas por categoria</h2>
+          <p>Veja como seus gastos estão distribuídos.</p>
+        </div>
+      </div>
 
-      <div class="painel">
-        <div class="titulo-painel">
-          <div>
-            <span class="subtitulo">ORGANIZAÇÃO</span>
-            <h2>Nova movimentação</h2>
+      @if (despesasPorCategoria.length === 0) {
+      <div class="grafico-vazio">
+        <p>Você ainda não possui despesas cadastradas para exibir no gráfico.</p>
+      </div>
+      } @else {
+      <div class="conteudo-grafico">
+
+        <div class="grafico-pizza" [style.background]="gradienteGrafico">
+          <div class="centro-grafico">
+            <small>Total de despesas</small>
+            <strong>
+              {{ totalDespesasGrafico | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            </strong>
           </div>
         </div>
 
+        <div class="legenda-grafico">
+          @for (item of despesasPorCategoria; track item.categoria) {
+          <div class="item-legenda">
 
-        <form class="formulario" (ngSubmit)="cadastrarMovimentacao()">
-
-          <label>Tipo de movimentação</label>
-          <select name="tipo" [(ngModel)]="tipo" required>
-            <option value="receita">Receita</option>
-            <option value="despesa">Despesa</option>
-          </select>
-
-          <label>Descrição</label>
-          <input type="text" name="descricao" [(ngModel)]="descricao" placeholder="Ex: Salário, mercado, aluguel"
-            required>
-
-          <label>Categoria</label>
-          <select name="categoria" [(ngModel)]="categoria" required>
-            <option value="">Selecione uma categoria</option>
-            <option value="Trabalho">Trabalho</option>
-            <option value="Alimentação">Alimentação</option>
-            <option value="Moradia">Moradia</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Saúde">Saúde</option>
-            <option value="Lazer">Lazer</option>
-            <option value="Educação">Educação</option>
-            <option value="Outros">Outros</option>
-          </select>
-
-          <label>Valor (R$)</label>
-
-          <input type="text" name="valor" [(ngModel)]="valor" placeholder="Ex: 19,90" inputmode="decimal" required>
-
-          <label>Data</label>
-          <input type="date" name="data" [(ngModel)]="data" required>
-
-          <button type="submit" [disabled]="salvando">
-            {{ salvando ? 'Salvando...' : 'Cadastrar movimentação' }}
-          </button>
-        </form>
-
-      </div>
-
-
-      <div class="painel painel-acompanhamento">
-        <span class="subtitulo">ACOMPANHAMENTO</span>
-        <h2>Suas movimentações</h2>
-
-
-        <div class="filtro-categoria">
-          <label for="filtroCategoria">Filtrar por categoria</label>
-
-          <select id="filtroCategoria" name="categoriaFiltro" [(ngModel)]="categoriaFiltro">
-
-            <option value="Todas">Todas as categorias</option>
-            <option value="Trabalho">Trabalho</option>
-            <option value="Alimentação">Alimentação</option>
-            <option value="Moradia">Moradia</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Saúde">Saúde</option>
-            <option value="Lazer">Lazer</option>
-            <option value="Educação">Educação</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </div>
-
-        @if (movimentacoesFiltradas.length === 0) {
-        <p>Nenhuma movimentação cadastrada ainda.</p>
-        } @else {
-        <div class="lista-movimentacoes">
-
-          @for (movimentacao of movimentacoesFiltradas; track movimentacao._id) {
-          <div class="item-movimentacao">
-
-            <div class="informacoes-movimentacao">
-              <strong>{{ movimentacao.descricao }}</strong>
-              <span class="categoria-tag" [attr.data-categoria]="movimentacao.categoria">
-                {{ movimentacao.categoria }}
+            <div class="legenda-categoria">
+              <span class="cor-categoria" [style.background]="coresCategorias[item.categoria]">
               </span>
-              <small>{{ movimentacao.data | date:'dd/MM/yyyy':'UTC' }}</small>
+
+              <span class="nome-categoria">
+                {{ item.categoria }}
+              </span>
             </div>
 
-            <strong [class.valor-receita]="movimentacao.tipo === 'receita'"
-              [class.valor-despesa]="movimentacao.tipo === 'despesa'">
-              {{ movimentacao.tipo === 'receita' ? '+' : '-' }}
-              {{ movimentacao.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            <strong>
+              {{ item.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
             </strong>
+
+            <small>
+              {{ calcularPorcentagem(item.total) | number:'1.0-1' }}%
+            </small>
 
           </div>
           }
+        </div>
+      </div>
+}
+</section>
+
+
+<section class="area-principal">
+
+  <div class="painel">
+    <div class="titulo-painel">
+      <div>
+        <span class="subtitulo">ORGANIZAÇÃO</span>
+        <h2>
+          {{ movimentacaoEditandoId ? 'Editar movimentação' : 'Nova movimentação' }}
+        </h2>
+      </div>
+    </div>
+
+    <form class="formulario" (ngSubmit)="movimentacaoEditandoId ? salvarEdicao() : cadastrarMovimentacao()">
+
+      <label>Tipo de movimentação</label>
+      <select name="tipo" [(ngModel)]="tipo" required>
+        <option value="receita">Receita</option>
+        <option value="despesa">Despesa</option>
+      </select>
+
+      <label>Descrição</label>
+      <input type="text" name="descricao" [(ngModel)]="descricao" placeholder="Ex: Salário, mercado, aluguel" required>
+
+      <label>Categoria</label>
+      <select name="categoria" [(ngModel)]="categoria" required>
+        <option value="">Selecione uma categoria</option>
+        <option value="Trabalho">Trabalho</option>
+        <option value="Alimentação">Alimentação</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Educação">Educação</option>
+        <option value="Outros">Outros</option>
+      </select>
+
+      <label>Valor (R$)</label>
+      <input type="text" name="valor" [(ngModel)]="valor" placeholder="Ex: 19,90" inputmode="decimal" required>
+
+      <label>Data</label>
+      <input type="date" name="data" [(ngModel)]="data" required>
+
+      <button type="submit" [disabled]="salvando">
+        {{
+        salvando
+        ? 'Salvando...'
+        : (movimentacaoEditandoId ? 'Salvar alterações' : 'Cadastrar movimentação')
+        }}
+      </button>
+
+      @if (movimentacaoEditandoId) {
+      <button type="button" (click)="cancelarEdicao()">
+        Cancelar edição
+      </button>
+      }
+
+    </form>
+  </div>
+
+  <div class="painel painel-acompanhamento">
+    <span class="subtitulo">ACOMPANHAMENTO</span>
+    <h2>Suas movimentações</h2>
+
+    <div class="filtro-categoria">
+      <label for="filtroCategoria">Filtrar por categoria</label>
+
+      <select id="filtroCategoria" name="categoriaFiltro" [(ngModel)]="categoriaFiltro">
+
+        <option value="Todas">Todas as categorias</option>
+        <option value="Trabalho">Trabalho</option>
+        <option value="Alimentação">Alimentação</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Educação">Educação</option>
+        <option value="Outros">Outros</option>
+      </select>
+    </div>
+
+    @if (movimentacoesFiltradas.length === 0) {
+    <p>Nenhuma movimentação cadastrada ainda.</p>
+    } @else {
+    <div class="lista-movimentacoes">
+
+      @for (movimentacao of movimentacoesFiltradas; track movimentacao._id) {
+      <div class="item-movimentacao">
+
+        <div class="informacoes-movimentacao">
+          <strong>{{ movimentacao.descricao }}</strong>
+
+          <span class="categoria-tag" [attr.data-categoria]="movimentacao.categoria">
+            {{ movimentacao.categoria }}
+          </span>
+
+          <small>{{ movimentacao.data | date:'dd/MM/yyyy':'UTC' }}</small>
+        </div>
+
+        <div class="acoes-movimentacao">
+
+          <strong [class.valor-receita]="movimentacao.tipo === 'receita'"
+            [class.valor-despesa]="movimentacao.tipo === 'despesa'">
+            {{ movimentacao.tipo === 'receita' ? '+' : '-' }}
+            {{ movimentacao.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+          </strong>
+
+          <div class="botoes-movimentacao">
+            <button type="button" (click)="editarMovimentacao(movimentacao)">
+              Editar
+            </button>
+
+            <button type="button" (click)="excluirMovimentacao(movimentacao._id)">
+              Excluir
+            </button>
+          </div>
 
         </div>
-        }
+
       </div>
+      }
 
+    </div>
+    }
+  </div>
 
-    </section>
+</section>
 
-  </main>
+</main>
 
-  <footer>
-    <p>MIMO © 2026 — Seu dinheiro, seu ritmo.</p>
-  </footer>
+<footer>
+  <p>MIMO © 2026 — Seu dinheiro, seu ritmo.</p>
+</footer>
 
 </div>
